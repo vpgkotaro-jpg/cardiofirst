@@ -1,0 +1,405 @@
+{
+  "main_split_seed": 42,
+  "n_train": 227,
+  "n_test": 76,
+  "test_positives": 35,
+  "cost_fn": 5.0,
+  "cost_fp": 1.0,
+  "selection": {
+    "rule": "higher 5-fold inner-CV AUROC inside the training split (ties to LR)",
+    "inner_cv_auroc": {
+      "logistic_regression": 0.8821919949968731,
+      "random_forest": 0.888250469043152
+    },
+    "selected": "random_forest"
+  },
+  "models": {
+    "logistic_regression": {
+      "threshold": 0.1,
+      "auroc": 0.9310104529616725,
+      "brier": 0.10312154858528023,
+      "sensitivity": 1.0,
+      "sensitivity_95ci_wilson": [
+        0.9010957324106112,
+        1.0
+      ],
+      "specificity": 0.3902439024390244,
+      "specificity_95ci_wilson": [
+        0.2565593521532712,
+        0.5427341610130745
+      ],
+      "ppv": 0.5833333333333334,
+      "npv": 1.0,
+      "tp": 35,
+      "fp": 25,
+      "tn": 16,
+      "fn": 0,
+      "flagged_rate": 0.7894736842105263,
+      "cost_per_patient": 0.32894736842105265,
+      "train_oof_auroc": 0.8821919949968731,
+      "train_oof_brier": 0.13630085510744513,
+      "bootstrap": {
+        "auroc_95ci_bootstrap": [
+          0.8620928620928622,
+          0.9784629244629244
+        ],
+        "n_resamples": 1000
+      },
+      "calibration_test": {
+        "calibration_slope": 1.0987502566968057,
+        "calibration_intercept": -0.3460799054278065,
+        "bins_mean_predicted": [
+          0.05140716036724158,
+          0.1969861649444372,
+          0.45837308451289666,
+          0.8415386422139057,
+          0.9764953375397364
+        ],
+        "bins_observed_fraction": [
+          0.0,
+          0.2,
+          0.3333333333333333,
+          0.8666666666666667,
+          0.9333333333333333
+        ]
+      }
+    },
+    "random_forest": {
+      "threshold": 0.2,
+      "auroc": 0.9358885017421603,
+      "brier": 0.10747850877192981,
+      "sensitivity": 1.0,
+      "sensitivity_95ci_wilson": [
+        0.9010957324106112,
+        1.0
+      ],
+      "specificity": 0.4878048780487805,
+      "specificity_95ci_wilson": [
+        0.3425418723993569,
+        0.6351574068413481
+      ],
+      "ppv": 0.625,
+      "npv": 1.0,
+      "tp": 35,
+      "fp": 21,
+      "tn": 20,
+      "fn": 0,
+      "flagged_rate": 0.7368421052631579,
+      "cost_per_patient": 0.27631578947368424,
+      "train_oof_auroc": 0.888250469043152,
+      "train_oof_brier": 0.13485090553108176,
+      "bootstrap": {
+        "auroc_95ci_bootstrap": [
+          0.8757098327020202,
+          0.9808095238095237
+        ],
+        "n_resamples": 1000
+      },
+      "calibration_test": {
+        "calibration_slope": 1.7206210228918415,
+        "calibration_intercept": -0.308873218687993,
+        "bins_mean_predicted": [
+          0.06583333333333333,
+          0.2588888888888889,
+          0.49933333333333335,
+          0.738,
+          0.9164444444444444
+        ],
+        "bins_observed_fraction": [
+          0.0,
+          0.06666666666666667,
+          0.4666666666666667,
+          0.8666666666666667,
+          0.9333333333333333
+        ]
+      }
+    },
+    "baseline_age_sex_lr": {
+      "threshold": 0.2,
+      "auroc": 0.659581881533101,
+      "brier": 0.23350419874119008,
+      "sensitivity": 0.9714285714285714,
+      "sensitivity_95ci_wilson": [
+        0.8546659090672868,
+        0.9949386386341466
+      ],
+      "specificity": 0.21951219512195122,
+      "specificity_95ci_wilson": [
+        0.12003040155386346,
+        0.36705302098235293
+      ],
+      "ppv": 0.5151515151515151,
+      "npv": 0.9,
+      "tp": 34,
+      "fp": 32,
+      "tn": 9,
+      "fn": 1,
+      "flagged_rate": 0.868421052631579,
+      "cost_per_patient": 0.4868421052631579
+    },
+    "baseline_flag_all": {
+      "threshold": 0.5,
+      "auroc": 0.5,
+      "brier": 0.5394736842105263,
+      "sensitivity": 1.0,
+      "sensitivity_95ci_wilson": [
+        0.9010957324106112,
+        1.0
+      ],
+      "specificity": 0.0,
+      "specificity_95ci_wilson": [
+        0.0,
+        0.08567044886890744
+      ],
+      "ppv": 0.4605263157894737,
+      "npv": NaN,
+      "tp": 35,
+      "fp": 41,
+      "tn": 0,
+      "fn": 0,
+      "flagged_rate": 1.0,
+      "cost_per_patient": 0.5394736842105263
+    },
+    "baseline_flag_none": {
+      "threshold": 0.5,
+      "auroc": 0.5,
+      "brier": 0.4605263157894737,
+      "sensitivity": 0.0,
+      "sensitivity_95ci_wilson": [
+        0.0,
+        0.09890426758938868
+      ],
+      "specificity": 1.0,
+      "specificity_95ci_wilson": [
+        0.9143295511310926,
+        1.0
+      ],
+      "ppv": NaN,
+      "npv": 0.5394736842105263,
+      "tp": 0,
+      "fp": 0,
+      "tn": 41,
+      "fn": 35,
+      "flagged_rate": 0.0,
+      "cost_per_patient": 2.3026315789473686
+    }
+  },
+  "decision_curve": {
+    "net_benefit_at": {
+      "0.05": {
+        "logistic_regression": 0.4377,
+        "random_forest": 0.4377,
+        "treat_all": 0.4321
+      },
+      "0.1": {
+        "logistic_regression": 0.424,
+        "random_forest": 0.4181,
+        "treat_all": 0.4006
+      },
+      "0.2": {
+        "logistic_regression": 0.4046,
+        "random_forest": 0.3914,
+        "treat_all": 0.3257
+      },
+      "0.3": {
+        "logistic_regression": 0.3477,
+        "random_forest": 0.3571,
+        "treat_all": 0.2293
+      },
+      "0.5": {
+        "logistic_regression": 0.3289,
+        "random_forest": 0.3289,
+        "treat_all": -0.0789
+      }
+    },
+    "lr_beats_both_defaults_range": [
+      0.02,
+      0.9
+    ],
+    "rf_beats_both_defaults_range": [
+      0.01,
+      0.9
+    ]
+  },
+  "cost_ratio_sensitivity_logistic_regression": {
+    "FN:FP=1:1": {
+      "threshold": 0.51,
+      "auroc": 0.9310104529616725,
+      "sensitivity": 0.8571428571428571,
+      "specificity": 0.8780487804878049,
+      "flagged_rate": 0.4605263157894737,
+      "fn": 5,
+      "fp": 5
+    },
+    "FN:FP=2:1": {
+      "threshold": 0.39,
+      "auroc": 0.9310104529616725,
+      "sensitivity": 0.8857142857142857,
+      "specificity": 0.8292682926829268,
+      "flagged_rate": 0.5,
+      "fn": 4,
+      "fp": 7
+    },
+    "FN:FP=5:1": {
+      "threshold": 0.1,
+      "auroc": 0.9310104529616725,
+      "sensitivity": 1.0,
+      "specificity": 0.3902439024390244,
+      "flagged_rate": 0.7894736842105263,
+      "fn": 0,
+      "fp": 25
+    },
+    "FN:FP=10:1": {
+      "threshold": 0.07,
+      "auroc": 0.9310104529616725,
+      "sensitivity": 1.0,
+      "specificity": 0.3170731707317073,
+      "flagged_rate": 0.8289473684210527,
+      "fn": 0,
+      "fp": 28
+    }
+  },
+  "stability_selected_random_forest_count": 7,
+  "repeated_splits": {
+    "n_splits": 20,
+    "seeds": "0-19",
+    "summary": {
+      "logistic_regression": {
+        "auroc": {
+          "mean": 0.893,
+          "min": 0.844,
+          "max": 0.96
+        },
+        "sensitivity": {
+          "mean": 0.929,
+          "min": 0.829,
+          "max": 1.0
+        },
+        "specificity": {
+          "mean": 0.498,
+          "min": 0.341,
+          "max": 0.732
+        },
+        "brier": {
+          "mean": 0.131,
+          "min": 0.079,
+          "max": 0.175
+        },
+        "cost_per_patient": {
+          "mean": 0.436,
+          "min": 0.289,
+          "max": 0.711
+        }
+      },
+      "random_forest": {
+        "auroc": {
+          "mean": 0.889,
+          "min": 0.822,
+          "max": 0.953
+        },
+        "sensitivity": {
+          "mean": 0.934,
+          "min": 0.771,
+          "max": 1.0
+        },
+        "specificity": {
+          "mean": 0.502,
+          "min": 0.366,
+          "max": 0.634
+        },
+        "brier": {
+          "mean": 0.135,
+          "min": 0.101,
+          "max": 0.167
+        },
+        "cost_per_patient": {
+          "mean": 0.42,
+          "min": 0.224,
+          "max": 0.724
+        }
+      },
+      "baseline_age_sex_lr": {
+        "auroc": {
+          "mean": 0.706,
+          "min": 0.646,
+          "max": 0.762
+        },
+        "sensitivity": {
+          "mean": 0.987,
+          "min": 0.943,
+          "max": 1.0
+        },
+        "specificity": {
+          "mean": 0.179,
+          "min": 0.024,
+          "max": 0.293
+        },
+        "brier": {
+          "mean": 0.217,
+          "min": 0.199,
+          "max": 0.243
+        },
+        "cost_per_patient": {
+          "mean": 0.472,
+          "min": 0.408,
+          "max": 0.592
+        }
+      },
+      "baseline_flag_all": {
+        "auroc": {
+          "mean": 0.5,
+          "min": 0.5,
+          "max": 0.5
+        },
+        "sensitivity": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "specificity": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "brier": {
+          "mean": 0.539,
+          "min": 0.539,
+          "max": 0.539
+        },
+        "cost_per_patient": {
+          "mean": 0.539,
+          "min": 0.539,
+          "max": 0.539
+        }
+      },
+      "baseline_flag_none": {
+        "auroc": {
+          "mean": 0.5,
+          "min": 0.5,
+          "max": 0.5
+        },
+        "sensitivity": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "specificity": {
+          "mean": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "brier": {
+          "mean": 0.461,
+          "min": 0.461,
+          "max": 0.461
+        },
+        "cost_per_patient": {
+          "mean": 2.303,
+          "min": 2.303,
+          "max": 2.303
+        }
+      }
+    }
+  },
+  "demo_parity_max_abs_diff_test_rows": 2.220446049250313e-16
+}

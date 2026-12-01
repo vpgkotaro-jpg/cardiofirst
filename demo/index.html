@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CardioFirst: triage demo</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #1d2330; --muted: #5b6474;
+    --line: #d9dee7; --accent: #1f5fbf; --flag: #b42318; --ok: #1d7a3a; --warn-bg: #fff4e5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #13161c; --card: #1c2029; --ink: #e8ebf1; --muted: #a3acbb;
+      --line: #2e3542; --accent: #7aa7ff; --flag: #ff8a80; --ok: #6fd28f; --warn-bg: #3a2c12;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #13161c; --card: #1c2029; --ink: #e8ebf1; --muted: #a3acbb;
+    --line: #2e3542; --accent: #7aa7ff; --flag: #ff8a80; --ok: #6fd28f; --warn-bg: #3a2c12;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 28px 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .notice { background: var(--warn-bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  label { display: block; font-weight: 600; font-size: 14px; }
+  small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+  input[type="number"] { width: 100%; margin-top: 4px; padding: 8px; font: inherit; color: var(--ink);
+                         background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+  button { font: inherit; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line);
+           background: var(--card); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  input[type="range"] { width: 100%; }
+  .result { font-size: 28px; font-weight: 700; margin: 4px 0; }
+  .flag { color: var(--flag); } .clear { color: var(--ok); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th.num, td.num { text-align: right; white-space: nowrap; }
+  ul { padding-left: 20px; margin: 6px 0; }
+  .muted { color: var(--muted); }
+  @media (max-width: 480px) { main { padding: 16px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>CardioFirst: research prototype, not yet usable for triage</h1>
+  <p class="sub" style="margin-top:0"><strong>At its default threshold, the logistic regression flags 79% of the 76 test patients</strong> (held-out, 35 of 35 positives flagged). Read the limits below before using any number.</p>
+  <p class="sub">A research prototype on angiography patients. It scores one patient with a logistic regression trained on public UCI data.</p>
+
+  <div class="notice">
+    <strong>Research prototype. Not for clinical use, and not yet usable for triage.</strong>
+    The model was trained on 227 patients (75% of the 303 UCI Cleveland records). Every one of those patients underwent coronary angiography.
+    It has not been tested on patients waiting for angiography, or at any other hospital. It does not replace a clinician.
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">1. Enter a patient</h2>
+    <p class="muted" style="margin:0 0 8px">Patients who underwent angiography. Leave a field blank if unknown; the training median is used.</p>
+    <div class="grid" id="fields"></div>
+    <div class="row">
+      <button id="ex1">Example A (label: no narrowing)</button>
+      <button id="ex2">Example B (label: narrowing)</button>
+      <button id="ex3">Example C (label: narrowing)</button>
+      <button id="clear">Clear</button>
+    </div>
+    <small class="muted" style="margin-top:8px">Examples are the first three rows of the public dataset. They may have been used in training, so they are not a test result.</small>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">2. Choose the review threshold</h2>
+    <label for="thr">Threshold: <span id="thrVal"></span></label>
+    <input type="range" id="thr" min="0.05" max="0.95" step="0.01">
+    <p class="muted" style="margin:6px 0 0">Patients with a score at or above the threshold are placed in the review-first group.
+      The default (0.10) comes from a working assumption that missing a patient with significant disease costs 5 times as much as one false alarm. That ratio has not been reviewed by a clinician.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">3. Result</h2>
+    <div class="result" id="score">-</div>
+    <div id="verdict"></div>
+  </div>
+
+  <h2>What the held-out test numbers say</h2>
+  <div class="card">
+    <p class="muted" style="margin-top:0">Logistic regression (the demo model). Test set: 76 patients, 35 with significant narrowing, never used for training or threshold choice. Threshold 0.10 chosen on training data only.
+      The model chosen by inner cross-validation was a random forest (AUROC 0.936, sensitivity 100%, specificity 49%, 74% flagged). It is not in this demo, which runs only the logistic regression.</p>
+    <table>
+      <tr><th>Measure</th><th class="num">Value</th><th>Meaning</th></tr>
+      <tr><td>AUROC</td><td class="num">0.931</td><td>Ranks a random positive above a random negative 93% of the time (95% CI 0.86-0.98, bootstrap)</td></tr>
+      <tr><td>Sensitivity</td><td class="num">100% (35/35)</td><td>Flags every test patient with narrowing (95% CI 90-100%)</td></tr>
+      <tr><td>Specificity</td><td class="num">39% (16/41)</td><td>Also flags 25 of 41 patients without narrowing (95% CI 26-54%)</td></tr>
+      <tr><td>Flagged for review</td><td class="num">79% (60/76)</td><td>At this threshold most referred patients would be flagged. Not a shortlist.</td></tr>
+    </table>
+    <p class="muted" style="margin-bottom:0">Trade-off at other cost ratios (same test set, threshold re-picked on training data):
+      1:1 gives sensitivity 86% and flags 46%; 2:1 gives 89% and flags 50%. Repeated over 20 random splits, the mean AUROC is 0.893 (range 0.844-0.960).
+      A baseline using only age and sex scores AUROC 0.66.</p>
+  </div>
+
+  <h2>Limits and possible harms</h2>
+  <div class="card">
+    <ul>
+      <li>All patients were referred for coronary angiography. The data were donated to UCI in 1988 from one centre (Cleveland), and the collection period is not stated. About two thirds of the patients are male. Results may not carry to other groups, other centres, or current testing.</li>
+      <li>The test set has 76 patients, so the confidence intervals are wide.</li>
+      <li>Some inputs are coded categories (chest pain type, rest ECG, slope, thal) and are treated as numbers. A real model would encode them properly.</li>
+      <li>A missed patient (false negative) could be reviewed late. A flag (false positive) could cost a patient extra tests. Both harms are real and are not measured here.</li>
+      <li>The score is a probability estimate from a small model. Clinicians must decide on each patient.</li>
+    </ul>
+  </div>
+
+  <p class="muted" style="margin-top:20px; font-size:13px">
+    Data: UCI Machine Learning Repository, Heart Disease (Cleveland), CC BY 4.0, DOI 10.24432/C52P4X (donated 1988).
+    Code and evaluation: train_eval.py in this repository. Demo runs in the browser with no server and no external calls.
+  </p>
+</main>
+
+<script src="model_params.js"></script>
+<script src="predict.js"></script>
+<script>
+(function () {
+  var FIELDS = [
+    { k: "age", label: "Age", unit: "years", step: 1, help: "" },
+    { k: "sex", label: "Sex", unit: "", step: 1, help: "1 = male, 0 = female" },
+    { k: "cp", label: "Chest pain type", unit: "", step: 1, help: "1 typical angina, 2 atypical, 3 non-anginal, 4 asymptomatic" },
+    { k: "trestbps", label: "Resting blood pressure", unit: "mm Hg", step: 1, help: "" },
+    { k: "chol", label: "Serum cholesterol", unit: "mg/dl", step: 1, help: "" },
+    { k: "fbs", label: "Fasting blood sugar > 120", unit: "", step: 1, help: "1 = yes, 0 = no" },
+    { k: "restecg", label: "Resting ECG", unit: "", step: 1, help: "0 normal, 1 ST-T abnormality, 2 probable LV hypertrophy" },
+    { k: "thalach", label: "Max heart rate", unit: "bpm", step: 1, help: "" },
+    { k: "exang", label: "Exercise-induced angina", unit: "", step: 1, help: "1 = yes, 0 = no" },
+    { k: "oldpeak", label: "ST depression (exercise)", unit: "mm", step: 0.1, help: "" },
+    { k: "slope", label: "Peak ST slope", unit: "", step: 1, help: "1 upsloping, 2 flat, 3 downsloping" },
+    { k: "ca", label: "Major vessels coloured", unit: "0-3", step: 1, help: "by fluoroscopy" },
+    { k: "thal", label: "Thalassemia test", unit: "", step: 1, help: "3 normal, 6 fixed defect, 7 reversible defect" }
+  ];
+  var EXAMPLES = {
+    ex1: [63, 1, 1, 145, 233, 1, 2, 150, 0, 2.3, 3, 0, 6],
+    ex2: [67, 1, 4, 160, 286, 0, 2, 108, 1, 1.5, 2, 3, 3],
+    ex3: [67, 1, 4, 120, 229, 0, 2, 129, 1, 2.6, 2, 2, 7]
+  };
+  var P = window.CARDIO_MODEL;
+  var fieldsEl = document.getElementById("fields");
+  var inputs = [];
+
+  FIELDS.forEach(function (f) {
+    var wrap = document.createElement("div");
+    wrap.innerHTML = '<label for="f_' + f.k + '">' + f.label + (f.unit ? " (" + f.unit + ")" : "") +
+      (f.help ? '<small>' + f.help + '</small>' : "") + '</label>' +
+      '<input type="number" id="f_' + f.k + '" step="' + f.step + '">';
+    fieldsEl.appendChild(wrap);
+    inputs.push(document.getElementById("f_" + f.k));
+  });
+
+  var thr = document.getElementById("thr");
+  var thrVal = document.getElementById("thrVal");
+  thr.value = P.threshold;
+
+  function readRow() {
+    return inputs.map(function (el) {
+      var v = parseFloat(el.value);
+      return Number.isNaN(v) ? null : v;
+    });
+  }
+  function setRow(values) {
+    inputs.forEach(function (el, i) { el.value = values[i] === null ? "" : values[i]; });
+  }
+  function update() {
+    var t = parseFloat(thr.value);
+    thrVal.textContent = t.toFixed(2);
+    var row = readRow();
+    var score = document.getElementById("score");
+    var verdict = document.getElementById("verdict");
+    var missing = row.filter(function (v) { return v === null; }).length;
+    if (row.every(function (v) { return v === null; })) {
+      score.textContent = "-";
+      verdict.textContent = "Enter at least one value.";
+      return;
+    }
+    var p = window.predictRisk(P, row);
+    score.textContent = (p * 100).toFixed(1) + "% estimated probability of significant narrowing";
+    var flag = p >= t;
+    verdict.innerHTML = flag
+      ? '<span class="flag"><strong>Flagged</strong></span> (score is at or above the threshold of ' + t.toFixed(2) + ').'
+      : '<span class="clear"><strong>Not flagged</strong></span> (score is below the threshold of ' + t.toFixed(2) + ').';
+    if (missing > 0) verdict.innerHTML += '<div class="muted">' + missing + ' value(s) missing; training median used.</div>';
+  }
+
+  inputs.forEach(function (el) { el.addEventListener("input", update); });
+  thr.addEventListener("input", update);
+  Object.keys(EXAMPLES).forEach(function (id) {
+    document.getElementById(id).addEventListener("click", function () { setRow(EXAMPLES[id]); update(); });
+  });
+  document.getElementById("clear").addEventListener("click", function () { setRow(inputs.map(function () { return null; })); update(); });
+
+  setRow(EXAMPLES.ex1);
+  update();
+})();
+</script>
+</body>
+</html>
